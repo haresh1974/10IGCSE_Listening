@@ -1,3 +1,4 @@
+import os
 # -*- coding: utf-8 -*-
 """build.py <pid> : builds data/<pid>.json, data/gloss_<pid>.js and img/<pid>/ from the QP/MS/QR/audio plus tools/content/<pid>.py.
    Teacher codes come from the environment (L_CODE_PAPER_<pid> or L_CODE_PAPER, and L_CODE_MASTER); they are never written to the repo."""
@@ -162,7 +163,7 @@ def sil_all(mp3):
         if a: st = float(a)
         else: r.append((st, float(b), round(float(b) - st, 1)))
     return r
-SIL = sil_all(P['sf']); BIG = [s for s in S]  # S holds silences >= 6 s
+SIL = sil_all(P['sf'] if os.path.exists(P['sf']) else next(f'/home/claude/10igcse_listening_audio_{k}/{pid}.mp3' for k in (1,2) if os.path.exists(f'/home/claude/10igcse_listening_audio_{k}/{pid}.mp3'))); BIG = [s for s in S]  # S holds silences >= 6 s
 small = [s for s in SIL if 4.7 <= s[2] <= 5.6]; three = [s for s in SIL if 2.8 <= s[2] <= 4.0]
 exp = [10] * 8 + [30, 10, 10, 30, 10, 10, 30, 15, 15, 30, 15, 15, 60, 15, 15, 15, 15]
 got = [round(s[2]) for s in S[:len(exp)]]

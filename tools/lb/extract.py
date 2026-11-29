@@ -1,3 +1,4 @@
+import os
 # -*- coding: utf-8 -*-
 """extract.py <pid>  e.g. s24_11 : reads QP/MS/QR/audio and writes work/<pid>/auto.json (questions with geometry, answers, transcript, chapter times)."""
 import sys, re, json, os, subprocess, pymupdf
@@ -14,7 +15,7 @@ def squares(page):
     out = []
     for dr in page.get_drawings():
         r = dr['rect']
-        if 22.0 <= r.width <= 23.2 and 22.0 <= r.height <= 23.2 and abs(r.width - r.height) < 1.0: out.append((round(r.x0, 1), round(r.y0, 1), round(r.width, 1)))
+        if 21.5 <= r.width <= 23.2 and 21.5 <= r.height <= 23.2 and abs(r.width - r.height) < 1.0: out.append((round(r.x0, 1), round(r.y0, 1), round(r.width, 1)))
     return sorted(set(out), key=lambda t: (t[1], t[0]))
 def ms_answers(path):
     d = pymupdf.open(path); t = '\n'.join(p.get_text() for p in d)
@@ -65,7 +66,7 @@ def silences(mp3):
     return res, D
 if __name__ == '__main__':
     pid = sys.argv[1]; P = paths(pid); os.makedirs(f'/home/claude/10igcse_listening/work/{pid}', exist_ok=True)
-    Q = questions(pid); A = ms_answers(P['ms']); T = transcript_lines(P['qr']); S, D = silences(P['sf'])
+    Q = questions(pid); A = ms_answers(P['ms']); T = transcript_lines(P['qr']); S, D = silences(P['sf'] if os.path.exists(P['sf']) else next(f'/home/claude/10igcse_listening_audio_{k}/{pid}.mp3' for k in (1,2) if os.path.exists(f'/home/claude/10igcse_listening_audio_{k}/{pid}.mp3')))
     json.dump(dict(pid=pid, q=Q, ms=A, tr=T, sil=S, dur=D), open(f'/home/claude/10igcse_listening/work/{pid}/auto.json', 'w'), ensure_ascii=False)
     print(pid, 'questions', len(Q), sorted(Q)[:3], '...', max(Q), 'ms answers', len(A), 'transcript lines', len(T), 'silences', len(S), 'dur', D)
     bad = [n for n in range(1, 38) if n not in Q or (not Q[n]['boxes'] and n not in range(15, 20)) or n not in A]
