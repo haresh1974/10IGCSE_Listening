@@ -3,8 +3,13 @@
 import sys, re, json, os, subprocess, pymupdf
 SRC = '/mnt/user-data/uploads/0520 2'
 def paths(pid):
-    s, p = pid.split('_'); b = f'{SRC}/0520_{s}/0520_{s}'
-    return dict(qp=f'{b}_qp_{p}.pdf', ms=f'{b}_ms_{p}.pdf', qr=f'{b}_qr_{p}.pdf', sf=f'{b}_sf_{p}.mp3')
+    """Handles both naming styles: 0520_<s>_qp_<p>.pdf and the long 2026 names."""
+    s, p = pid.split('_'); d = f'{SRC}/0520_{s}'; b = f'{d}/0520_{s}'
+    mon = {'m': 'March', 's': 'June', 'w': 'November'}[s[0]]
+    long = lambda k: f'{d}/0520 French - Foreign Language {mon} 20{s[1:]} {k}  {p}'
+    pick = lambda short, lk, ext: short if os.path.exists(short) else long(lk) + ext
+    return dict(qp=pick(f'{b}_qp_{p}.pdf', 'Question Paper', '.pdf'), ms=pick(f'{b}_ms_{p}.pdf', 'Mark Scheme', '.pdf'),
+                qr=pick(f'{b}_qr_{p}.pdf', 'Transcript', '.pdf'), sf=pick(f'{b}_sf_{p}.mp3', 'Supporting File', '.mp3'))
 def squares(page):
     out = []
     for dr in page.get_drawings():
