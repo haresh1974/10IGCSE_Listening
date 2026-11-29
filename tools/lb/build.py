@@ -32,12 +32,14 @@ for n in range(1, 38):
         L = sorted(LET['opts']); opts = [dict(L=l, fr=LET['opts'][l][0], en=LET['opts'][l][1]) for l in L]
         me = LET['who'][ans[0]]; stem = me + '…'; stem_en = stem; used = {MS[k] for k in range(15, 20)}
         extra = [l for l in L if l not in used]
+        oe, of_ = LET.get('other', ('another former pupil', 'un autre ancien élève')); ae, af = LET.get('all', ('the former pupils', 'aucun des anciens élèves'))
+        q_ = (lambda t: f'“{t}”') if LET.get('quote_me') else (lambda t: t)
         x = {}
         for l in L:
             if l == ans[0]: continue
-            if l in extra: x[l] = ('none', 'Not said about any of the former pupils.', 'Jamais dit à propos d’aucun des anciens élèves.', '')
-            else: x[l] = ('heard', f'This belongs to another former pupil ({LET["who"][l]}), not to {me}.', f'Cela appartient à un autre ancien élève ({LET["who"][l]}), pas à {me}.', '')
-        dx = [(extra[0], 'This statement is never said about any of the former pupils: it is the extra one.', 'Cet énoncé n’est jamais dit à propos d’aucun des anciens élèves : c’est l’énoncé en trop.', '')] if extra else []
+            if l in extra: x[l] = ('none', f'Not said about any of {ae}.', f'Jamais dit à propos d’{af}.', '')
+            else: x[l] = ('heard', f'This belongs to {oe} ({LET["who"][l]}), not to {q_(me)}.', f'Cela appartient à {of_} ({LET["who"][l]}), pas à {q_(me)}.', '')
+        dx = [(extra[0], f'This statement is never said about any of {ae}: it is the extra one.', f'Cet énoncé n’est jamais dit à propos d’{af} : c’est l’énoncé en trop.', '')] if extra else []
         heard = LET['heard']
         c = dict(c, stem=stem, stem_en=stem_en, opts=None, x=x, dx=dx, heard=heard, pic=False)
     else:
@@ -77,7 +79,7 @@ for n in range(1, 38):
     qs.append(o)
 # ---------- match-statement rectangles for letter questions (page of Q15)
 lp = A['q']['15']['page']
-rects = sorted({(round(dr['rect'].y0, 1), round(dr['rect'].x0, 1), round(dr['rect'].width, 1), round(dr['rect'].height, 1)) for dr in qpd[lp - 1].get_drawings() if 200 < dr["rect"].width < 300 and 18 < dr["rect"].height < 32})
+rects = sorted({(round(dr['rect'].y0, 1), round(dr['rect'].x0, 1), round(dr['rect'].width, 1), round(dr['rect'].height, 1)) for dr in qpd[lp - 1].get_drawings() if 200 < dr["rect"].width < 480 and 18 < dr["rect"].height < 32})
 if LET:
     assert len(rects) == len(LET['opts']), ('statement boxes', rects)
     STM = {l: [r[1], r[0], r[2], r[3]] for l, r in zip(sorted(LET['opts']), rects)}
