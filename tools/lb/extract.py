@@ -20,7 +20,7 @@ def squares(page):
 def ms_answers(path):
     d = pymupdf.open(path); t = '\n'.join(p.get_text() for p in d)
     ans = {}
-    for m in re.finditer(r'(?m)^\s*(\d{1,2})\s*\n\s*([A-F](?:\s*/\s*[A-F])*)\s*\n', t): ans.setdefault(int(m[1]), m[2].replace(' ', ''))
+    for m in re.finditer(r'(?m)^\s*(\d{1,2})\s*\n\s*([A-F](?:\s*[/,]\s*[A-F])*)\s*\n', t): ans.setdefault(int(m[1]), re.sub(r'\s*,\s*', '/', m[2]).replace(' ', ''))
     return ans
 def questions(pid):
     P = paths(pid); d = pymupdf.open(P['qp']); Q = {}
