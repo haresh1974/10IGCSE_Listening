@@ -80,9 +80,9 @@ for n in range(1, 38):
     qs.append(o)
 # ---------- match-statement rectangles for letter questions (page of Q15)
 lp = A['q']['15']['page']
-rects = sorted({(round(dr['rect'].y0, 1), round(dr['rect'].x0, 1), round(dr['rect'].width, 1), round(dr['rect'].height, 1)) for dr in qpd[lp - 1].get_drawings() if 200 < dr["rect"].width < 480 and 18 < dr["rect"].height < 32})
+rects = sorted({(round(dr['rect'].y0, 1), round(dr['rect'].x0, 1), round(dr['rect'].width, 1), round(dr['rect'].height, 1)) for dr in qpd[lp - 1].get_drawings() if 100 < dr["rect"].width < 480 and 18 < dr["rect"].height < 32})
 if LET and not rects:  # boxes drawn as separate horizontal strokes: pair them up (top, bottom)
-    ls = sorted({(round(dr['rect'].y0, 1), round(dr['rect'].x0, 1), round(dr['rect'].width, 1)) for dr in qpd[lp - 1].get_drawings() if 200 < dr['rect'].width < 480 and dr['rect'].height < 1.5})
+    ls = sorted({(round(dr['rect'].y0, 1), round(dr['rect'].x0, 1), round(dr['rect'].width, 1)) for dr in qpd[lp - 1].get_drawings() if 100 < dr['rect'].width < 480 and dr['rect'].height < 1.5})
     rects = [(a[0], a[1], a[2], round(b[0] - a[0], 1)) for a, b in zip(ls[0::2], ls[1::2]) if 18 < b[0] - a[0] < 32]
 if LET:
     assert len(rects) == len(LET['opts']), ('statement boxes', rects)
