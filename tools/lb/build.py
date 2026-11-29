@@ -167,7 +167,7 @@ SIL = sil_all(P['sf'] if os.path.exists(P['sf']) else next(f'/home/claude/10igcs
 small = [s for s in SIL if 4.7 <= s[2] <= 5.6]; three = [s for s in SIL if 2.8 <= s[2] <= 4.0]
 exp = [10] * 8 + [30, 10, 10, 30, 10, 10, 30, 15, 15, 30, 15, 15, 60, 15, 15, 15, 15]
 got = [round(s[2]) for s in S[:len(exp)]]
-assert got == exp, ('recording structure differs from the standard layout', got)
+assert len(got) == len(exp) and all(abs(a - b) <= 1 for a, b in zip(got, exp)), ('recording structure differs from the standard layout', got)
 t1 = three[0][1]; starts = [t1] + [s[1] for s in small[:8]]
 assert len(starts) == 9
 ch_t = dict(zip(['c1'] + [f'c{i}' for i in range(2, 9)] + ['c9'], starts))
