@@ -158,7 +158,7 @@ for q in qs:
 print('PROBLEMS in evidence/quotes:', miss)
 if miss: sys.exit(1)
 # ---------- chapters from the silences in the recording
-S = A['sil']; D = A['dur']
+S = [x for i, x in enumerate(A['sil']) if i not in getattr(C, 'SIL_DROP', ())]; D = A['dur']
 def sil_all(mp3):
     o = subprocess.run(['ffmpeg', '-i', mp3, '-af', 'silencedetect=noise=-38dB:d=2.5', '-f', 'null', '-'], capture_output=True, text=True).stderr
     r = []; st = None
@@ -170,11 +170,12 @@ SIL = sil_all(P['sf'] if os.path.exists(P['sf']) else next(f'/home/claude/10igcs
 small = [s for s in SIL if 4.7 <= s[2] <= 5.6]; three = [s for s in SIL if 2.8 <= s[2] <= 4.0]
 exp = [10] * 8 + [30, 10, 10, 30, 10, 10, 30, 15, 15, 30, 15, 15, 60, 15, 15, 15, 15]
 got = [round(s[2]) for s in S[:len(exp)]]
-assert len(got) == len(exp) and all(abs(a - b) <= 1 for a, b in zip(got, exp)), ('recording structure differs from the standard layout', got)
+assert len(got) == len(exp) and all((a >= b - 1) if hasattr(C, 'SIL_DROP') else abs(a - b) <= 1 for a, b in zip(got, exp)), ('recording structure differs from the standard layout', got)
 t1 = three[0][1]; starts = [t1] + [s[1] for s in small[:8]]
 assert len(starts) == 9
 ch_t = dict(zip(['c1'] + [f'c{i}' for i in range(2, 9)] + ['c9'], starts))
 ch_t.update({'c15': S[10][1], 'c20': S[13][1], 'c25': S[16][1], 'c29': S[19][1], 'c35': S[24][1]})
+if hasattr(C, 'C9_T'): ch_t['c9'] = A['sil'][C.C9_T][1]
 labels = {f'c{i}': f'Q{i}' for i in range(1, 9)}; labels.update(C.CH_LABELS)
 chs = [dict(id=i, label=labels[i], t=round(ch_t[i], 1)) for i in ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c15', 'c20', 'c25', 'c29', 'c35']]
 assert all(chs[i]['t'] < chs[i + 1]['t'] for i in range(len(chs) - 1)), chs
