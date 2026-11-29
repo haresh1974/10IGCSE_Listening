@@ -1,28 +1,33 @@
 (function () {
 'use strict';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const PID = new URLSearchParams(location.search).get('p') || 'w25_11';
+const SITE = window.__SITE || null, BASE = window.__BASE || ''; // SITE is set when the paper is opened inside the French with Haresh site
+const PID = SITE ? SITE.paper : (new URLSearchParams(location.search).get('p') || 'w25_11');
+const U = u => /^(https?:|\/)/.test(u) ? u : BASE + u;
 const au = $('#au');
-const S = { ans: {}, dx: {}, key: null, reveal: false, exam: false, zoom: 100, trCh: 'c1', noHelp: false, prepared: false };
+const S = { ans: {}, dx: {}, key: null, reveal: false, exam: false, zoom: 100, trCh: 'c1', noHelp: false, prepared: false, locked: false, subAt: null };
 let D = null;
 const sget = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
 const sset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* none */ } };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = t => { t = Math.max(0, t | 0); return (t / 60 | 0) + ':' + String(t % 60).padStart(2, '0'); };
 const byN = n => D.q.find(q => q.n === n);
+const ANSKEY = () => SITE ? 'fhl-s-' + (SITE.assignment || SITE.test || '') + '-' + PID : 'fhl-ans-' + PID;
+const saveAns = () => { sset(ANSKEY(), S.ans); if (SITE) siteTouch(); };
 
 /* ---------- load ---------- */
-new Promise(ok => { const s = document.createElement('script'); s.src = 'data/gloss_' + PID + '.js'; s.onload = s.onerror = ok; document.head.appendChild(s); }).then(() => fetch('data/' + PID + '.json')).then(r => r.json()).then(d => { D = d; init(); }).catch(() => { $('#pages').innerHTML = '<p style="padding:20px">Could not load the paper.</p>'; });
+new Promise(ok => { const s = document.createElement('script'); s.src = U('data/gloss_' + PID + '.js'); s.onload = s.onerror = ok; document.head.appendChild(s); }).then(() => fetch(U('data/' + PID + '.json'))).then(r => r.json()).then(d => { D = d; init(); }).catch(() => { $('#pages').innerHTML = '<p style="padding:20px">Could not load the paper.</p>'; });
 
 function init() {
   document.title = D.title + ' · Learn French with Haresh Sir';
   $('#ptitle').textContent = D.title; $('#psub').textContent = D.code;
-  S.ans = sget('fhl-ans-' + PID, {});
+  S.ans = sget(ANSKEY(), {});
   au.src = PARTS()[0].src;
   $('#chap').innerHTML = D.chapters.map(c => `<option value="${c.t}">${esc(c.label)}</option>`).join('');
   $('#trChap').innerHTML = D.chapters.map(c => `<option value="${c.id}">${esc(c.label)}</option>`).join('');
-  buildPages(); restoreAll(); applyUnlockFromSession(); initHelp();
-  $('#back').onclick = () => { if (history.length > 1) history.back(); else location.href = '../'; };
+  buildPages(); restoreAll(); if (!SITE) applyUnlockFromSession(); initHelp();
+  $('#back').onclick = () => { if (SITE) location.href = SITE.mode === 'student' ? '/#/s' : '/resources/'; else if (history.length > 1) history.back(); else location.href = '../'; };
+  if (SITE) siteInit();
 }
 
 /* ---------- helpers budget: aids (word meanings, picture words, distractors, English) work on D.helpMax papers per session ---------- */
@@ -93,7 +98,7 @@ function buildPages() {
   const W = D.W, H = D.H;
   D.pages.forEach(p => {
     const pg = document.createElement('div'); pg.className = 'pg'; pg.dataset.p = p;
-    pg.innerHTML = `<img src="img/${PID}/p${p}.jpg" alt="Page ${p}" loading="lazy"><div class="ov"></div>`;
+    pg.innerHTML = `<img src="${U('img/' + PID + '/p' + p + '.jpg')}" alt="Page ${p}" loading="lazy"><div class="ov"></div>`;
     const ov = pg.querySelector('.ov');
     D.q.filter(q => q.page === p).forEach(q => {
       q.boxes.forEach(b => {
@@ -159,17 +164,18 @@ function onPageClick(e) {
     return;
   }
   const q = byN(n);
+  if (S.locked) return; // handed in and marked: the answers cannot change
   if (t.classList.contains('lb')) { openPick(t, q); return; }
   let cur = chosen(n).slice(); const L = t.dataset.l;
   if (q.kind === 'two') { if (cur.includes(L)) cur = cur.filter(x => x !== L); else { cur.push(L); if (cur.length > 2) cur.shift(); } }
   else cur = cur.includes(L) ? [] : [L];
-  S.ans[n] = cur; sset('fhl-ans-' + PID, S.ans); restoreAll();
+  S.ans[n] = cur; saveAns(); restoreAll();
 }
 function openPick(btn, q) {
   closePick(); const ov = btn.parentNode; const pk = document.createElement('div'); pk.className = 'lpick';
   pk.style.left = btn.style.left; pk.style.top = 'calc(' + btn.style.top + ' + 3.2cqw)';
   pk.innerHTML = 'ABCDEF'.split('').map(l => `<button data-l="${l}">${l}</button>`).join('') + '<button class="clr" data-l="">✕</button>';
-  pk.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; ev.stopPropagation(); S.ans[q.n] = b.dataset.l ? [b.dataset.l] : []; sset('fhl-ans-' + PID, S.ans); closePick(); restoreAll(); };
+  pk.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; ev.stopPropagation(); S.ans[q.n] = b.dataset.l ? [b.dataset.l] : []; saveAns(); closePick(); restoreAll(); };
   ov.appendChild(pk);
 }
 function closePick() { $$('.lpick').forEach(p => p.remove()); }
@@ -283,7 +289,7 @@ function hidePop() { $('#pop').hidden = true; }
 document.addEventListener('scroll', hidePop, true);
 
 /* ---------- audio (one recording, possibly stored as several parts) ---------- */
-const PARTS = () => D.parts || [{ src: D.audio, start: 0 }];
+const PARTS = () => (D.parts || [{ src: D.audio, start: 0 }]).map(p => ({ src: U(p.src), start: p.start }));
 let pIdx = 0;
 const gt = () => PARTS()[pIdx].start + au.currentTime;
 const gdur = () => D.dur || au.duration || 0;
@@ -351,6 +357,7 @@ function openModal(h) { $('#modalCard').innerHTML = h; $('#modal').hidden = fals
 function closeModal() { $('#modal').hidden = true; }
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
 $('#btnLock').onclick = () => {
+  if (SITE) return siteLockClick();
   if (S.key) {
     openModal(`<h3>🔓 Teacher mode</h3><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="swR" ${S.reveal ? 'checked' : ''}> <span><b>Show the answers on the paper</b><br><small>Green = correct, red = a wrong tick.</small></span></label><div class="row"><button class="ghost" id="mRs">Reset helper count</button><button class="ghost" id="mC">Close</button><button class="ghost" id="mL">Lock again</button></div>`);
     $('#mRs').onclick = () => { helpSave([]); closeModal(); };
@@ -385,7 +392,7 @@ function updScore() { /* header badge only after unlock */ const b = $('#btnChec
 
 /* ---------- check my answers ---------- */
 $('#btnCheck').onclick = () => {
-  if (!S.key) return; const [s, t] = score(); let h = `<h3>📋 My answers: ${s} / ${t}</h3><p><small>Wrong answers are explained from the recording. Tap “Show in transcript” to hear where the clue is.</small></p>`;
+  if (!S.key) return; const [s, t] = score(); let h = `<h3>📋 ${SITE && SITE.mode === 'review' ? esc(SITE.sname || 'Student') + '’s answers' : 'My answers'}: ${s} / ${t}</h3><p><small>Wrong answers are explained from the recording. Tap “Show in transcript” to hear where the clue is.</small></p>`;
   D.q.forEach(q => {
     const k = S.key[q.n]; if (!k) return; const mine = chosen(q.n); const okAll = mine.length === k.a.length && mine.every(l => k.a.includes(l));
     let inner = `<div class="h">Q${q.n} ${okAll ? '✅' : '❌'} <small>Your answer: ${mine.length ? mine.join(' + ') : '—'} · Correct: ${k.a.join(' + ')}</small></div>`;
@@ -396,5 +403,56 @@ $('#btnCheck').onclick = () => {
   h += '<div class="row"><button class="primary" id="mC">Close</button></div>'; openModal(h); $('#mC').onclick = closeModal;
 };
 document.addEventListener('click', e => { if (e.target.closest('#pop') || e.target.closest('.w')) return; if (e.target.closest('.pg') && !e.target.closest('button')) return; hidePop(); });
+/* ---------- inside the French with Haresh site: save, hand in, marking, release ---------- */
+let saveTm = null, pollTm = null;
+const encA = () => { const v = {}; Object.keys(S.ans).forEach(n => { const c = chosen(+n); if (c.length) v[n] = c.join(','); }); return v; };
+const decA = v => { const a = {}; Object.keys(v || {}).forEach(n => { a[n] = String(v[n]).split(',').filter(Boolean); }); return a; };
+async function siteJson(u, opt) { const r = await fetch(u, Object.assign({ credentials: 'same-origin', cache: 'no-store' }, opt)); let j = {}; try { j = await r.json(); } catch (e) { /* none */ } j._ok = r.ok; return j; }
+const post = (u, body, m) => siteJson(u, { method: m || 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+function siteTouch() { if (!SITE || SITE.mode !== 'student' || S.locked) return; clearTimeout(saveTm); saveTm = setTimeout(() => siteSave(false), 2500); }
+async function siteSave(final) {
+  if (SITE.mode !== 'student') return;
+  try {
+    const j = await post('/api/student/tests/' + SITE.assignment + '/mine', { answers: { v: encA() }, submit: !!final });
+    if (!j._ok) { if (final) openModal(`<h3>⚠️ Could not hand in</h3><p>${esc(j.error || 'Try again.')}</p><div class="row"><button class="primary" id="mC">Close</button></div>`), $('#mC').onclick = closeModal; return; }
+    if (final) { S.subAt = j.submitted_at; siteBtn(); if (j.released) await checkKey(true); else { openModal('<h3>📨 Handed in</h3><p>Your answers have been sent to your teacher. You will see your marks and the explanations as soon as your teacher releases them. You can still change your answers and hand in again until then.</p><div class="row"><button class="primary" id="mC">OK</button></div>'); $('#mC').onclick = closeModal; } }
+  } catch (e) { if (final) { openModal('<h3>⚠️ No internet</h3><p>Your answers are saved on this device. Press Hand in again when you are online.</p><div class="row"><button class="primary" id="mC">Close</button></div>'); $('#mC').onclick = closeModal; } }
+}
+function applyKey(k) { S.key = k; S.locked = true; clearInterval(pollTm); afterUnlock(); S.reveal = true; restoreAll(); if (!$('#tr').hidden) renderTr(S.trCh); siteBtn(); }
+async function checkKey(fresh) {
+  if (S.locked) return;
+  const j = await siteJson('/api/student/tests/' + SITE.assignment + '/answers'); if (!j.released) return;
+  applyKey(j.answers);
+  if (fresh) {
+    if (SITE.self) { const [s, t] = score(); post('/api/student/tests/' + SITE.assignment + '/marks', { ex: [s, t], wr: [0, 0] }).catch(() => 0); $('#btnCheck').click(); }
+    else { openModal('<h3>🔓 Your marks are released!</h3><p>Your teacher has released your marks. Green = correct, red = a wrong tick. Press <b>📋</b> to see what you got and why any answer lost a mark.</p><div class="row"><button class="ghost" id="mC">Close</button><button class="primary" id="mK">📋 See my marks</button></div>'); $('#mC').onclick = closeModal; $('#mK').onclick = () => { closeModal(); $('#btnCheck').click(); }; }
+  }
+}
+function siteBtn() { const b = $('#btnLock'); if (SITE.mode === 'student') { b.textContent = S.locked ? '✅' : (S.subAt ? '📨✓' : '📨'); b.title = 'Hand in'; } else { b.textContent = '🔓'; b.title = 'Teacher view'; } }
+function siteLockClick() {
+  if (SITE.mode === 'student') {
+    if (S.locked) { openModal('<h3>✅ Marked</h3><p>Your answers are marked and locked. Green = correct, red = a wrong tick. Press <b>📋</b> to see your marks and why any answer lost a mark.</p><div class="row"><button class="ghost" id="mC">Close</button><button class="primary" id="mK">📋 My marks</button></div>'); $('#mC').onclick = closeModal; $('#mK').onclick = () => { closeModal(); $('#btnCheck').click(); }; return; }
+    openModal(`<h3>📨 Hand in</h3><p>${S.subAt ? 'You already handed in. You can still change your answers and hand in again.' : (SITE.self ? 'When you have finished, hand in your answers. They are marked straight away and you see your marks and where you went wrong. After that you cannot change them.' : 'When you have finished, hand in your answers. Your teacher releases your marks later.')}</p><div class="row"><button class="ghost" id="mC">Not yet</button><button class="primary" id="mGo">Hand in</button></div>`);
+    $('#mC').onclick = closeModal; $('#mGo').onclick = () => { closeModal(); siteSave(true); }; return;
+  }
+  openModal(`<h3>🔓 Teacher view</h3><p>${SITE.mode === 'review' ? esc(SITE.sname || 'Student') + '’s answers with the official answers.' : 'Preview: you can see the official answers.'}</p><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="swR" ${S.reveal ? 'checked' : ''}> <span><b>Show the answers on the paper</b><br><small>Green = correct, red = a wrong tick.</small></span></label><div class="row"><button class="primary" id="mC">Close</button></div>`);
+  $('#swR').onchange = e => setReveal(e.target.checked); $('#mC').onclick = closeModal;
+}
+async function siteInit() {
+  try {
+    if (SITE.mode === 'student') {
+      const m = await siteJson('/api/student/tests/' + SITE.assignment + '/mine');
+      if (m.answers && m.answers.v && Object.keys(m.answers.v).length) { S.ans = decA(m.answers.v); sset(ANSKEY(), S.ans); restoreAll(); }
+      S.subAt = m.submitted_at || null;
+      await checkKey(false); if (!S.locked) pollTm = setInterval(() => checkKey(true), 20000); else if (/[?&]results=1/.test(location.search)) setTimeout(() => $('#btnCheck').click(), 400);
+    } else if (SITE.mode === 'review') {
+      const j = await siteJson('/api/tests/assignments/' + SITE.assignment + '/submission/' + SITE.sid);
+      S.ans = decA(j.answers && j.answers.v); applyKey(j.key);
+    } else {
+      const j = await siteJson('/api/tests/answers/' + SITE.test); if (j.released) applyKey(j.answers);
+    }
+  } catch (e) { /* offline: the paper still works */ }
+  siteBtn();
+}
 if (location.hostname === 'localhost') window.__t = { S, get D() { return D; }, setKey(k) { S.key = k; afterUnlock(); setReveal(true); } };
 })();
