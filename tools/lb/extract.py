@@ -14,7 +14,7 @@ def squares(page):
     out = []
     for dr in page.get_drawings():
         r = dr['rect']
-        if 20 <= r.width <= 24 and 20 <= r.height <= 24 and abs(r.width - r.height) < 1.5: out.append((round(r.x0, 1), round(r.y0, 1), round(r.width, 1)))
+        if 22.0 <= r.width <= 23.2 and 22.0 <= r.height <= 23.2 and abs(r.width - r.height) < 1.0: out.append((round(r.x0, 1), round(r.y0, 1), round(r.width, 1)))
     return sorted(set(out), key=lambda t: (t[1], t[0]))
 def ms_answers(path):
     d = pymupdf.open(path); t = '\n'.join(p.get_text() for p in d)
@@ -34,7 +34,7 @@ def questions(pid):
         pills = sorted([w[1] for w in W if w[4] == '[1]' or w[4] == '[2]'])
         for i, (y, n) in enumerate(keep):
             y1 = keep[i + 1][0] if i + 1 < len(keep) else 800
-            boxes = [s for s in sq if y - 2 <= s[1] < y1]
+            boxes = [s for s in sq if y - 6 <= s[1] < y1 - 6]
             pl = [p for p in pills if y <= p < y1]
             lines = {}
             for w in W:

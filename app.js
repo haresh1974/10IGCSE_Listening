@@ -12,7 +12,7 @@ const fmt = t => { t = Math.max(0, t | 0); return (t / 60 | 0) + ':' + String(t 
 const byN = n => D.q.find(q => q.n === n);
 
 /* ---------- load ---------- */
-fetch('data/' + PID + '.json').then(r => r.json()).then(d => { D = d; init(); }).catch(() => { $('#pages').innerHTML = '<p style="padding:20px">Could not load the paper.</p>'; });
+new Promise(ok => { const s = document.createElement('script'); s.src = 'data/gloss_' + PID + '.js'; s.onload = s.onerror = ok; document.head.appendChild(s); }).then(() => fetch('data/' + PID + '.json')).then(r => r.json()).then(d => { D = d; init(); }).catch(() => { $('#pages').innerHTML = '<p style="padding:20px">Could not load the paper.</p>'; });
 
 function init() {
   document.title = D.title + ' · Learn French with Haresh Sir';
