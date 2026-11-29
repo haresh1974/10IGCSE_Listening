@@ -171,7 +171,7 @@ small = [s for s in SIL if 4.7 <= s[2] <= 5.6]; three = [s for s in SIL if 2.8 <
 exp = [10] * 8 + [30, 10, 10, 30, 10, 10, 30, 15, 15, 30, 15, 15, 60, 15, 15, 15, 15]
 got = [round(s[2]) for s in S[:len(exp)]]
 assert len(got) == len(exp) and all((a >= b - 1) if hasattr(C, 'SIL_DROP') else abs(a - b) <= 1 for a, b in zip(got, exp)), ('recording structure differs from the standard layout', got)
-t1 = three[0][1]; small = [s for s in small if s[0] > t1]; starts = [t1] + [s[1] for s in small[:8]]
+t1 = three[getattr(C, 'T1_IDX', 0)][1]; small = [s for s in small if s[0] > t1]; starts = [t1] + [s[1] for s in small[:8]]
 assert len(starts) == 9
 ch_t = dict(zip(['c1'] + [f'c{i}' for i in range(2, 9)] + ['c9'], starts))
 ch_t.update({'c15': S[10][1], 'c20': S[13][1], 'c25': S[16][1], 'c29': S[19][1], 'c35': S[24][1]})
