@@ -30,20 +30,12 @@ function init() {
   if (SITE) siteInit();
 }
 
-/* ---------- helpers budget: aids (word meanings, picture words, distractors, English) work on D.helpMax papers per session ---------- */
+/* ---------- helpers budget: aids (word meanings, picture words, distractors, English) are unlimited (no per-session limit) ---------- */
 const HK = 'fhl-help';
 function helpSet() { try { return JSON.parse(sessionStorage.getItem(HK) || '[]'); } catch (e) { return []; } }
 function helpSave(a) { try { sessionStorage.setItem(HK, JSON.stringify(a)); } catch (e) { /* none */ } }
-function initHelp() {
-  const hs = helpSet(); S.noHelp = !S.key && hs.length >= (D.helpMax || 2) && !hs.includes(PID);
-  $('#helpnote').hidden = !S.noHelp; if (S.noHelp) lockedChoice(true);
-}
-function aid() { // true when an aid may be used right now; the first aid on a paper uses up one of the session's papers
-  if (S.key) return true;
-  if (S.noHelp) { lockedChoice(false); return false; }
-  const hs = helpSet(); if (!hs.includes(PID)) { hs.push(PID); helpSave(hs); }
-  return true;
-}
+function initHelp() { S.noHelp = false; $('#helpnote').hidden = true; } // helpers are unlimited
+function aid() { return true; } // no per-session limit on helpers
 function lockedChoice(first) {
   openModal(`<h3>🔒 Helpers used up for this session</h3>
     <p>You have already used the helpers (word meanings, picture words, distractors) on <b>${D.helpMax || 2} papers</b> in this session. For this paper you can choose:</p>
