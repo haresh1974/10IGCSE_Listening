@@ -27,6 +27,7 @@ function init() {
   $('#trChap').innerHTML = D.chapters.map(c => `<option value="${c.id}">${esc(c.label)}</option>`).join('');
   buildPages(); restoreAll(); if (!SITE) applyUnlockFromSession(); initHelp();
   $('#back').onclick = () => { if (SITE) location.href = SITE.mode === 'student' ? '/#/s' : '/resources/'; else if (history.length > 1) history.back(); else location.href = '../'; };
+  const bs = $('#btnSyn'); if (bs) bs.onclick = () => { location.href = (BASE || new URL('.', location.href).href) + 'practice.html?p=' + PID; };
   if (SITE) siteInit();
 }
 

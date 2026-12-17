@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Synonym practice · IGCSE French Listening</title>
+<meta name="claude:search" content="A French listening practice page for IGCSE students. Students hear short clips from a past exam recording, then match what the speaker said to the different wording used on the question paper. It has a word-pair warm-up, a listen-and-match round, and a two-step round for ideas expressed in other words. Similar to a flashcard or quiz app.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* plan: navy header band, one card at a time, teal = listen, amber = highlight of the paraphrase; big tap targets for phones */
+:root{--bg:#f2f4f8;--card:#fff;--ink:#17202e;--mute:#5d6a7c;--line:#d5dbe5;--navy:#14213d;--teal:#0f8b8d;--amber:#f2b134;--amberbg:#fff3d1;--ok:#1b8f4c;--okbg:#e2f5ea;--bad:#c62f3a;--badbg:#fde7e9;--disp:'Bricolage Grotesque',system-ui,sans-serif;--body:'Source Sans 3',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1624;--card:#18223a;--ink:#e8edf6;--mute:#a2aec3;--line:#2c3a58;--navy:#0b1220;--teal:#3fc1c3;--amber:#f2b134;--amberbg:#3a3014;--ok:#4cc582;--okbg:#14301f;--bad:#ff7b84;--badbg:#3a1a1f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1624;--card:#18223a;--ink:#e8edf6;--mute:#a2aec3;--line:#2c3a58;--navy:#0b1220;--teal:#3fc1c3;--amber:#f2b134;--amberbg:#3a3014;--ok:#4cc582;--okbg:#14301f;--bad:#ff7b84;--badbg:#3a1a1f;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:17px/1.45 var(--body)}
+h1,h2{font-family:var(--disp);text-wrap:balance;margin:0}
+header{background:var(--navy);color:#fff;padding:18px 16px 14px}
+.wrap{max-width:760px;margin:0 auto}
+header h1{font-size:24px}header p{margin:4px 0 0;color:#c4cee0;font-size:15px}
+nav{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+nav button{flex:1 1 150px;border:2px solid #3a4a6e;background:transparent;color:#dbe3f2;border-radius:10px;padding:10px 12px;font:600 15px var(--body);cursor:pointer;text-align:left}
+nav button small{display:block;font-weight:400;opacity:.8}
+nav button[aria-selected="true"]{background:#fff;color:var(--navy);border-color:#fff}
+main{padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;color:var(--mute);font-size:15px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-weight:600}
+.bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal);width:0;transition:width .3s}
+.listen{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+button{font-family:inherit}
+.play{background:var(--teal);color:#fff;border:0;border-radius:12px;padding:12px 18px;font:700 17px var(--body);cursor:pointer;min-height:48px}
+.play[data-on="1"]{outline:3px solid var(--amber)}
+.ghost{background:transparent;border:2px solid var(--line);color:var(--ink);border-radius:12px;padding:10px 14px;font:600 15px var(--body);cursor:pointer;min-height:44px}
+.ghost[aria-pressed="true"]{border-color:var(--teal);color:var(--teal)}
+.prompt{font-size:19px;margin:6px 0 10px}.prompt b{font-family:var(--disp)}
+.stem{font-weight:600;margin:0 0 8px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;color:var(--ink);cursor:pointer;min-height:48px}
+.opt:hover{border-color:var(--teal)}.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.no{background:var(--badbg);border-color:var(--bad);animation:sh .25s}
+.opt[disabled]{cursor:default}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--okbg);border:1px solid var(--ok)}
+.fb .eq{font-weight:600}.fb .tr{margin:8px 0 0;color:var(--mute);font-style:italic}
+mark{background:var(--amber);color:#1b1500;padding:0 3px;border-radius:4px;font-style:normal}
+.row{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+.next{background:var(--navy);color:#fff;border:0;border-radius:12px;padding:12px 20px;font:700 16px var(--body);cursor:pointer;min-height:48px}
+:root[data-theme="dark"] .next{background:var(--teal);color:#06232a}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cols h2{font-size:14px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.tile{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px;font:inherit;color:var(--ink);cursor:pointer;min-height:48px}
+.tile.sel{border-color:var(--amber);background:var(--amberbg)}.tile.done{background:var(--okbg);border-color:var(--ok);cursor:default}.tile.no{animation:sh .25s;border-color:var(--bad)}
+.score{font-family:var(--disp);font-size:34px;margin:4px 0}
+.step{display:inline-block;background:var(--amber);color:#1b1500;font-weight:700;border-radius:8px;padding:1px 9px;margin-bottom:8px;font-size:14px}
+.note{color:var(--mute);font-size:14px;margin:10px 0 0}
+button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.w,.ck{border-bottom:1.5px dotted var(--teal);cursor:help}.ck{background:linear-gradient(transparent 60%,rgba(15,139,141,.13) 60%)}
+#pop{position:fixed;z-index:50;max-width:290px;background:var(--navy);color:#fff;border-radius:10px;padding:8px 11px;font-size:15px;line-height:1.35;box-shadow:0 6px 22px #0005;pointer-events:none}
+#pop small{display:block;color:#b9c5dc;margin-top:2px}
+.en{display:none;font-size:13px;color:var(--mute);margin-top:2px}body.help .en{display:block}
+.helpbtn{margin-top:12px;border:2px solid #3a4a6e;background:transparent;color:#dbe3f2;border-radius:99px;padding:6px 14px;font:600 14px var(--body);cursor:pointer}
+.helpbtn[aria-pressed="true"]{background:var(--amber);color:#1b1500;border-color:var(--amber)}
+@media (max-width:440px){.cols{gap:7px}.tile{padding:9px;font-size:15px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><div class="wrap"><h1>Synonym listening practice</h1>
+<p id="sub">Cambridge IGCSE French · Learn French with Haresh Sir</p><p style="margin-top:8px"><a id="back" href="index.html" style="color:#9fe0e1;font-weight:600">← Back to the paper</a></p>
+<button class="helpbtn" id="help" aria-pressed="false">🇬🇧 Meanings: hover over a word, or switch on to tap</button>
+<nav role="tablist"><button role="tab" id="t0" aria-selected="true">1 · Warm-up<small>Match the word pairs</small></button><button role="tab" id="t1" aria-selected="false">2 · Listen and match<small>Hear it, find the paper’s wording</small></button><button role="tab" id="t2" aria-selected="false">3 · Hear the idea<small>Two steps: meaning, then wording</small></button></nav></div></header>
+<main><div class="wrap" id="app"></div></main>
+<div id="pop" hidden></div>
+<audio id="au" preload="auto"></audio>
+<script>
+(async function(){
+const pid=new URLSearchParams(location.search).get('p')||'s26_11';
+const ld=src=>new Promise(ok=>{const s=document.createElement('script');s.src=src;s.onload=s.onerror=ok;document.head.appendChild(s)});
+await ld('data/gloss_'+pid+'.js');
+let D;try{D=await (await fetch('data/practice_'+pid+'.json')).json()}catch(e){document.getElementById('app').innerHTML='<div class="card"><h2>Practice not ready yet</h2><p>This paper has no synonym practice yet. Please try another paper.</p></div>';return}
+D.G=window.GLOSS||{};
+document.getElementById('sub').textContent='Cambridge IGCSE French '+D.code+' · Learn French with Haresh Sir. Real exam recording.';
+document.getElementById('back').href='index.html?p='+pid;
+if(!D.pairs.length){document.getElementById('t0').style.display='none'}
+
+const $=s=>document.querySelector(s),app=$('#app'),au=$('#au');
+const norm=t=>t.replace(/’/g,"'").toLowerCase();
+const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function hlText(text,hl){const i=norm(text).indexOf(norm(hl));if(i<0)return esc(text);return esc(text.slice(0,i))+'<mark>'+esc(text.slice(i,i+hl.length))+'</mark>'+esc(text.slice(i+hl.length))}
+
+const G=D.G,CH=D.CH,PM=D.PM;
+const attr=t=>esc(t).replace(/"/g,'&quot;');
+const WRE=/aujourd’hui|[A-Za-zÀ-ÿŒœ0-9]+’?/g;
+const CHL=Object.keys(CH).map(k=>({k,n:norm(k)})).sort((a,b)=>b.n.length-a.n.length);
+function glook(w){const k=w.toLowerCase().replace(/’$/,'');for(const a of [k,k.replace(/s$/,''),k.replace(/x$/,''),k.replace(/es$/,'e')])if(G[a])return G[a];return null}
+function gl(t,hl){
+ if(hl){const i=norm(t).indexOf(norm(hl));if(i>=0)return gl(t.slice(0,i))+'<mark>'+gl(t.slice(i,i+hl.length))+'</mark>'+gl(t.slice(i+hl.length))}
+ const nt=norm(t),cov=new Array(t.length).fill(-1),isL=ch=>/[a-zà-ÿœ0-9]/.test(ch||'');
+ CHL.forEach((c,ci)=>{let from=0;while(true){const i=nt.indexOf(c.n,from);if(i<0)break;from=i+1;if(isL(nt[i-1])||isL(nt[i+c.n.length]))continue;let busy=false;for(let j=i;j<i+c.n.length;j++)if(cov[j]>=0){busy=true;break}if(busy)continue;for(let j=i;j<i+c.n.length;j++)cov[j]=ci}});
+ let out='',i=0;
+ while(i<t.length){
+  if(cov[i]>=0){let j=i;while(j<t.length&&cov[j]===cov[i])j++;out+=`<span class="ck" data-c="${attr(CHL[cov[i]].k)}">${esc(t.slice(i,j))}</span>`;i=j;continue}
+  WRE.lastIndex=i;const m=WRE.exec(t);
+  if(!m||m.index>i||cov[i]>=0){out+=esc(t[i]);i++;continue}
+  let w=m[0],end=i+w.length;for(let q=i;q<end;q++)if(cov[q]>=0){end=q;break}
+  w=t.slice(i,end);
+  out+=glook(w)?`<span class="w" data-w="${attr(w)}">${esc(w)}</span>`:esc(w);i=end}
+ return out}
+const pop=$('#pop');let helpOn=false;
+function showTip(el){let h;
+ if(el.dataset.c)h=`<b>🔗 ${esc(el.dataset.c)}</b><br>= ${esc(CH[el.dataset.c])}<small>Read it as one chunk</small>`;
+ else if(el.dataset.w){const g=glook(el.dataset.w);h=`<b>${esc(el.dataset.w)}</b> — ${esc(g[0])}${g[1]?`<small>${esc(g[1])}</small>`:''}`}
+ else if(el.dataset.x)h=`<b>${esc(el.dataset.t)}</b><br>= ${esc(el.dataset.x)}`;
+ else return;
+ pop.innerHTML=h;pop.hidden=false;const r=el.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight;
+ let x=Math.min(Math.max(8,r.left),innerWidth-pw-8),y=r.top-ph-8;if(y<8)y=r.bottom+8;pop.style.left=x+'px';pop.style.top=y+'px'}
+const hideTip=()=>{pop.hidden=true};
+document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const el=e.target.closest('[data-c],[data-w],[data-x]');el?showTip(el):hideTip()});
+document.addEventListener('click',e=>{const el=e.target.closest('.w,.ck');if(helpOn&&el){e.preventDefault();e.stopPropagation();showTip(el);return}if(!e.target.closest('[data-x]'))hideTip()},true);
+document.addEventListener('scroll',hideTip,true);
+$('#help').onclick=()=>{helpOn=!helpOn;$('#help').setAttribute('aria-pressed',helpOn);document.body.classList.toggle('help',helpOn);hideTip();$('#help').textContent=helpOn?'🇬🇧 Meanings ON: tap any dotted word or phrase':'🇬🇧 Meanings: hover over a word, or switch on to tap'};
+
+let tab=D.pairs.length?0:1;const S={w:{r:0,sel:null,done:0,miss:0,total:0,first:0},m:{i:0,first:0,done:false,seq:null},h:{i:0,first:0,step:1,tries:0,seq:null}};
+let slow=false;
+function setTab(n){tab=n;au.pause();[0,1,2].forEach(i=>$('#t'+i).setAttribute('aria-selected',i==n));render();window.scrollTo(0,0)}
+[0,1,2].forEach(i=>$('#t'+i).onclick=()=>setTab(i));
+function player(clip){return `<div class="listen"><button class="play" id="pl" data-clip="${clip}">▶ Play</button><button class="ghost" id="sl" aria-pressed="${slow}">🐢 Slower</button></div><p class="note" id="aerr" hidden>The sound did not load. Check your connection and try again.</p>`}
+function wirePlayer(){const pl=$('#pl'),sl=$('#sl');if(!pl)return;au.src=pl.dataset.clip;au.load();
+ pl.onclick=()=>{au.playbackRate=slow?.75:1;au.currentTime=0;au.play().catch(()=>{$('#aerr').hidden=false})};
+ au.onplay=()=>pl.dataset.on=1;au.onended=au.onpause=()=>{pl.dataset.on=0;pl.textContent='↻ Play again'};au.onerror=()=>{const e=$('#aerr');if(e)e.hidden=false};
+ sl.onclick=()=>{slow=!slow;sl.setAttribute('aria-pressed',slow);au.playbackRate=slow?.75:1}}
+function render(){[renderW,renderM,renderH][tab]()}
+/* ---- 1 warm-up ---- */
+function renderW(){const w=S.w,per=6,R=Math.max(1,Math.floor(D.pairs.length/per));
+ if(w.r>=R){app.innerHTML=`<div class="card"><h2>Warm-up done</h2><p class="score">${w.first} of ${R*per} pairs on the first try</p><p>You now know the key word pairs of this paper. Go to step 2 and hear them in the real recording.</p><div class="row"><button class="ghost" id="again">Do it again</button><button class="next" id="go">Step 2 ▸</button></div></div>`;$('#again').onclick=()=>{S.w={r:0,sel:null,done:0,miss:0,total:0,first:0};render()};$('#go').onclick=()=>setTab(1);return}
+ const pr=shuf(D.pairs,7).slice(w.r*per,w.r*per+per);w.pairs=pr;w.left=shuf(pr.map((p,i)=>i),11+w.r);w.right=shuf(pr.map((p,i)=>i),23+w.r);w.hit=w.hit&&w.hit.round===w.r?w.hit:{round:w.r,ids:{},tried:{}};
+ app.innerHTML=`<div class="card"><div class="top"><span>Round ${w.r+1} of ${R}</span><span class="chip">${Object.keys(w.hit.ids).length}/${per} matched</span></div><div class="bar"><i style="width:${w.r/R*100}%"></i></div>
+ <p class="prompt">Tap a word you <b>hear</b>, then the wording the <b>paper</b> uses for the same idea. Hover over a tile for its meaning, or switch on Meanings above.</p>
+ <div class="cols"><div><h2>You hear</h2><div id="L"></div></div><div><h2>Paper says</h2><div id="Rr"></div></div></div></div>`;
+ const L=$('#L'),Rr=$('#Rr');
+ w.left.forEach(i=>{const b=document.createElement('button');b.className='tile'+(w.hit.ids[i]?' done':'');b.innerHTML=esc(pr[i][0])+`<span class="en">${esc(PM[pr[i][0]]||'')}</span>`;b.dataset.x=PM[pr[i][0]]||'';b.dataset.t=pr[i][0];b.onclick=()=>pickL(i);b.dataset.i=i;L.append(b)});
+ w.right.forEach(i=>{const b=document.createElement('button');b.className='tile'+(w.hit.ids[i]?' done':'');b.innerHTML=esc(pr[i][1])+`<span class="en">${esc(PM[pr[i][1]]||'')}</span>`;b.dataset.x=PM[pr[i][1]]||'';b.dataset.t=pr[i][1];b.onclick=()=>pickR(i);b.dataset.i=i;Rr.append(b)});
+ if(w.sel!=null){const t=L.querySelector(`[data-i="${w.sel}"]`);t&&t.classList.add('sel')}}
+function pickL(i){const w=S.w;if(!w.hit||w.hit.ids[i])return;w.sel=i;document.querySelectorAll('#L .tile').forEach(t=>t.classList.toggle('sel',t.dataset.i==i))}
+function pickR(i){const w=S.w;if(!w.hit||w.sel==null||w.hit.ids[i])return;const t=document.querySelector(`#Rr [data-i="${i}"]`);
+ if(i===w.sel){if(!w.hit.tried[i])w.first++;w.hit.ids[i]=1;w.sel=null;
+  if(Object.keys(w.hit.ids).length===w.pairs.length){render();w.r++;w.hit=null;setTimeout(render,500);}else render()}
+ else{w.hit.tried[w.sel]=1;t.classList.add('no');setTimeout(()=>t.classList.remove('no'),300)}}
+/* ---- 2 listen and match ---- */
+function renderM(){const m=S.m,n=D.syn.length;if(!m.seq)m.seq=shuf(D.syn.map((x,i)=>i),5);
+ if(m.i>=n){app.innerHTML=`<div class="card"><h2>Listening round done</h2><p class="score">${m.first} of ${n} on the first try</p><p>Each clip is a real sentence from the exam recording. The paper’s wording is always a different way of saying what you hear.</p><div class="row"><button class="ghost" id="again">Do it again</button><button class="next" id="go">Step 3 ▸</button></div></div>`;$('#again').onclick=()=>{S.m={i:0,first:0,done:false,seq:null};render()};$('#go').onclick=()=>setTab(2);return}
+ const q=D.syn[m.seq[m.i]];m.cur=q;m.tried=0;m.answered=false;
+ const opts=shuf([q.ans,...q.wrong],m.i*31+3);
+ app.innerHTML=`<div class="card"><div class="top"><span>Clip ${m.i+1} of ${n}</span><span class="chip">paper Q${q.q.slice(1)}</span></div><div class="bar"><i style="width:${m.i/n*100}%"></i></div>
+ ${player(q.clip)}<p class="prompt">Listen. Which line on the paper says the same thing?</p><p class="stem">${gl(q.stem)}</p><div class="opts" id="o">${opts.map(o=>`<button class="opt" data-v="${attr(o)}">${gl(o)}</button>`).join('')}</div><div id="fb"></div></div>`;
+ wirePlayer();
+ document.querySelectorAll('#o .opt').forEach(b=>b.onclick=()=>{if(m.answered)return;
+  if(b.dataset.v===q.ans){b.classList.add('ok');m.answered=true;if(!m.tried)m.first++;document.querySelectorAll('#o .opt').forEach(x=>x.disabled=true);
+   $('#fb').innerHTML=`<div class="fb"><div class="eq">✔ ${esc(q.eq)}</div><p class="tr">${gl(q.text,q.hl)}</p><div class="row"><button class="next" id="nx">${m.i+1<n?'Next clip ▸':'Finish ▸'}</button></div></div>`;$('#nx').onclick=()=>{m.i++;render()}}
+  else{m.tried++;b.classList.add('no');b.disabled=true}})}
+/* ---- 3 hear the idea ---- */
+function renderH(){const h=S.h,n=D.idea.length;if(!h.seq)h.seq=shuf(D.idea.map((x,i)=>i),9);
+ if(h.i>=n){app.innerHTML=`<div class="card"><h2>Ideas round done</h2><p class="score">${h.first} of ${n} with both steps right first time</p><p>When the paper does not copy the words, listen for the idea, then ask: which line says that in other words?</p><div class="row"><button class="ghost" id="again">Do it again</button><button class="ghost" id="go">Back to step 1</button></div></div>`;$('#again').onclick=()=>{S.h={i:0,first:0,step:1,tries:0,seq:null};render()};$('#go').onclick=()=>setTab(0);return}
+ const q=D.idea[h.seq[h.i]];if(h.cur!==q){h.cur=q;h.step=1;h.tries=0}
+ const step=h.step;const opts=step===1?shuf([q.gist,...q.gw],h.i*13+1):shuf([q.ans,...q.wrong],h.i*17+2);
+ app.innerHTML=`<div class="card"><div class="top"><span>Idea ${h.i+1} of ${n}</span><span class="chip">paper Q${q.q.slice(1)}</span></div><div class="bar"><i style="width:${(h.i+(step-1)/2)/n*100}%"></i></div>
+ ${player(q.clip)}
+ ${step===1?`<span class="step">Step 1 of 2</span><p class="prompt">What is the speaker saying? Choose the idea.</p>`:`<span class="step">Step 2 of 2</span><p class="prompt">Now find the line on the paper that says this in other words.</p><p class="stem">${gl(q.stem)}</p>`}
+ <div class="opts" id="o">${opts.map(o=>`<button class="opt" data-v="${attr(o)}">${step===1?esc(o):gl(o)}</button>`).join('')}</div><div id="fb"></div></div>`;
+ wirePlayer();
+ document.querySelectorAll('#o .opt').forEach(b=>b.onclick=()=>{const right=step===1?q.gist:q.ans;
+  if(b.dataset.v===right){b.classList.add('ok');document.querySelectorAll('#o .opt').forEach(x=>x.disabled=true);
+   if(step===1){$('#fb').innerHTML=`<div class="fb"><div class="eq">✔ ${esc(q.gist)}</div><div class="row"><button class="next" id="nx">Step 2 ▸</button></div></div>`;$('#nx').onclick=()=>{h.step=2;render()}}
+   else{if(!h.tries)h.first++;$('#fb').innerHTML=`<div class="fb"><div class="eq">✔ ${esc(q.eq)}</div><p class="tr">${gl(q.text,q.hl)}</p><div class="row"><button class="next" id="nx">${h.i+1<n?'Next idea ▸':'Finish ▸'}</button></div></div>`;$('#nx').onclick=()=>{h.i++;render()}}}
+  else{h.tries++;b.classList.add('no');b.disabled=true}})}
+render();
+
+})();
+</script></body></html>
