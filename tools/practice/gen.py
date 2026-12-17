@@ -111,6 +111,9 @@ for ci,c in enumerate(chs):
             if not al: warn.append(f'{ch}: pre-align fail w=({c["t"]},{mp[0][0]}) n={len(us)}')
             if al: U.setdefault(ch,[]).extend(zip(us,al))
     if groups and not groups[-1]: groups.pop()
+    if groups and len(mp)==len(groups) and mp:
+        nxt=next((x for x in sil[ptr:] if x[0]>mp[-1][1] and 9<=x[2]<=16.5),None)
+        if nxt: mp.append(nxt)
     for k,g in enumerate(groups):
         if k+1>=len(mp): break
         us=split_units(g)
