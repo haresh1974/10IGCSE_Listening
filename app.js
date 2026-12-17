@@ -25,7 +25,7 @@ function init() {
   au.src = PARTS()[0].src;
   $('#chap').innerHTML = D.chapters.map(c => `<option value="${c.t}">${esc(c.label)}</option>`).join('');
   $('#trChap').innerHTML = D.chapters.map(c => `<option value="${c.id}">${esc(c.label)}</option>`).join('');
-  buildPages(); restoreAll(); if (!SITE) applyUnlockFromSession(); initHelp();
+  buildPages(); restoreAll(); if (!SITE) openAnswers(); initHelp();
   $('#back').onclick = () => { if (SITE) location.href = SITE.mode === 'student' ? '/#/s' : '/resources/'; else if (history.length > 1) history.back(); else location.href = '../'; };
   const bs = $('#btnSyn'); if (bs) bs.onclick = () => { location.href = (BASE || new URL('.', location.href).href) + 'practice.html?p=' + PID; };
   if (SITE) siteInit();
@@ -352,10 +352,10 @@ $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeM
 $('#btnLock').onclick = () => {
   if (SITE) return siteLockClick();
   if (S.key) {
-    openModal(`<h3>🔓 Teacher mode</h3><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="swR" ${S.reveal ? 'checked' : ''}> <span><b>Show the answers on the paper</b><br><small>Green = correct, red = a wrong tick.</small></span></label><div class="row"><button class="ghost" id="mRs">Reset helper count</button><button class="ghost" id="mC">Close</button><button class="ghost" id="mL">Lock again</button></div>`);
+    openModal(`<h3>🔓 Answers</h3><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="swR" ${S.reveal ? 'checked' : ''}> <span><b>Show the answers on the paper</b><br><small>Green = correct, red = a wrong tick.</small></span></label><div class="row"><button class="ghost" id="mRs">Reset helper count</button><button class="ghost" id="mC">Close</button></div>`);
     $('#mRs').onclick = () => { helpSave([]); closeModal(); };
     $('#swR').onchange = e => setReveal(e.target.checked); $('#mC').onclick = closeModal;
-    $('#mL').onclick = () => { S.key = null; setReveal(false); try { sessionStorage.removeItem('fhl-key-' + PID); } catch (e) { /* none */ } $('#btnLock').textContent = '🔒'; $('#btnCheck').hidden = true; closeModal(); };
+    if ($('#mL')) $('#mL').onclick = () => { S.key = null; setReveal(false); try { sessionStorage.removeItem('fhl-key-' + PID); } catch (e) { /* none */ } $('#btnLock').textContent = '🔒'; $('#btnCheck').hidden = true; closeModal(); };
     return;
   }
   openModal(`<h3>🔒 Teacher code</h3><p>Enter the code to see the official answers.</p><input type="password" id="code" autocomplete="off" placeholder="Code"><div class="err" id="err"></div><div class="row"><button class="ghost" id="mC">Cancel</button><button class="primary" id="mG">Unlock</button></div>`);
@@ -368,6 +368,7 @@ $('#btnLock').onclick = () => {
   };
   $('#mG').onclick = go; $('#code').onkeydown = e => { if (e.key === 'Enter') go(); }; setTimeout(() => $('#code').focus(), 50);
 };
+async function openAnswers() { try { const r = await fetch(U('data/key_' + PID + '.json')); if (!r.ok) throw 0; S.key = await r.json(); afterUnlock(); } catch (e) { applyUnlockFromSession(); } }
 function applyUnlockFromSession() { try { const v = sessionStorage.getItem('fhl-key-' + PID); if (v) { S.key = JSON.parse(v); afterUnlock(); } } catch (e) { /* none */ } }
 function afterUnlock() { $('#btnLock').textContent = '🔓'; $('#btnCheck').hidden = false; S.noHelp = false; $('#helpnote').hidden = true; }
 function setReveal(on) { S.reveal = on; paintReveal(); updScore(); if (!$('#tr').hidden) renderTr(S.trCh); }
