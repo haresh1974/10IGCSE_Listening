@@ -59,6 +59,7 @@ def pause_secs(t):
     m=re.match(r'Pause (\d+) (second|minute)',t); 
     return None if not m else int(m[1])*(60 if m[2]=='minute' else 1)
 # ---- units per chapter
+EARLY=('c1','c2','c3','c4','c5','c6','c7','c8')
 chs=d['chapters']; U={}; warn=[]; ptr=0
 for ci,c in enumerate(chs):
     ch=c['id']; lines=d['tr'][ch]
@@ -72,13 +73,43 @@ for ci,c in enumerate(chs):
             continue
         if l.get('t') and l.get('s')=='N' and 'deuxième fois' in l['t']: break
         if cur is not None: cur.append(l)
+    has_pre=bool(bigs) and bigs[0][0]>0 and any(l.get('s')!='N' for l in lines[:bigs[0][0]] if 't' in l)
     mp=[]
     for k,(bi,ps) in enumerate(bigs):
         j=ptr
-        while j<len(sil) and abs(sil[j][2]-ps)>2.5: j+=1
+        while j<len(sil) and (abs(sil[j][2]-ps)>(1.2 if ps<=10 else 2.5) or (k==0 and has_pre and sil[j][1]<=c['t']+0.5)): j+=1
         if j>=len(sil): warn.append(f'{ch}: pause {k} ({ps}s) not matched'); break
         mp.append(sil[j]); ptr=j+1
-    if len(mp)<len(bigs) or ch in ('c1','c2','c3','c4','c5','c6','c7','c8'): continue
+    if ch in EARLY:
+        if not mp: warn.append(f'{ch}: no pause'); continue
+        first=[]
+        for l in lines:
+            if 'p' in l:
+                ps=pause_secs(l['p'])
+                if ps is not None and ps>=10: break
+                continue
+            first.append(l)
+        w0=chs[ci]['t']
+        if ch=='c1':
+            first=[]; seen=False
+            for l in lines:
+                if 'p' in l:
+                    ps=pause_secs(l['p'])
+                    if ps is not None and ps>=10: break
+                    seen=True; continue
+                if seen: first.append(l)
+        us=split_units(first)
+        al=align(us,w0,mp[0][0]) if us else None
+        if al: U.setdefault(ch,[]).extend(zip(us,al))
+        else: warn.append(f'{ch}: align fail')
+        continue
+    if len(mp)<len(bigs): continue
+    if has_pre:
+        pre=[l for l in lines[:bigs[0][0]] if 't' in l]
+        if any(l.get('s')!='N' for l in pre) and not any(l.get('s')!='N' for l in groups[0] if False):
+            us=split_units(pre); al=align(us,c['t'],mp[0][0]) if us else None
+            if not al: warn.append(f'{ch}: pre-align fail w=({c["t"]},{mp[0][0]}) n={len(us)}')
+            if al: U.setdefault(ch,[]).extend(zip(us,al))
     if groups and not groups[-1]: groups.pop()
     for k,g in enumerate(groups):
         if k+1>=len(mp): break

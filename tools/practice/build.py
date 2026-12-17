@@ -29,7 +29,7 @@ for it in items:
     syn.append(x)
 # idea = hardest (lowest overlap), 5..12
 srt=sorted(syn,key=lambda x:(x['ov'],-len(x['hl'])))
-nI=min(12,max(4,round(len(syn)*0.4))) if len(syn)>=5 else 0
+nI=min(14,max(6,round(len(syn)*0.5))) if len(syn)>=5 else 0
 idea=[]
 for x in srt[:nI]:
     y=dict(x); se=x['stem_en'] if x['stem']!='Une phrase vraie :' else ''
@@ -41,7 +41,7 @@ for x in srt:
     a,b=x['hl'],x['ans']
     if a in seen or b in seen or len(a)>70 or len(b)>70: continue
     seen.add(a);seen.add(b);pairs.append([a,b])
-pairs=pairs[:30]; pairs=pairs[:len(pairs)//6*6]
+pairs=pairs[:36]; pairs=pairs[:len(pairs)//6*6]
 PM={}
 for a,b in pairs: PM[a]=CH.get(a,''); PM[b]=CH.get(b,'')
 out=dict(pid=pid,title=d.get('title',''),code=d.get('code',''),syn=syn,idea=idea,pairs=pairs,CH=CH,PM=PM)
